@@ -23,9 +23,15 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link className="hover:text-brand-700" href="/admin">
+              {/*
+               * A plain anchor, not <Link>: signed out, /admin redirects to
+               * Clerk's sign-in on another origin. A router prefetch or soft
+               * navigation can't follow that redirect, the fetch fails, and
+               * Next's offline detection flashes the offline banner.
+               */}
+              <a className="hover:text-brand-700" href="/admin">
                 Admin
-              </Link>
+              </a>
             </li>
           </ul>
         </nav>
