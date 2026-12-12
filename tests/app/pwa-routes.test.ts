@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -147,6 +149,23 @@ describe("PWA metadata routes", () => {
         width: 180,
         height: 180,
       });
+    });
+  });
+
+  describe("favicon (/favicon.ico)", () => {
+    // The Vercel dashboard, search engines and older browsers request
+    // /favicon.ico directly instead of reading the <link rel="icon"> tags.
+    it("ships a real multi-size .ico in the app root", () => {
+      const file = readFileSync(
+        path.join(process.cwd(), "src/app/favicon.ico"),
+      );
+      // ICONDIR header: reserved 0, type 1 (icon), then the image count.
+      expect(file.readUInt16LE(0)).toBe(0);
+      expect(file.readUInt16LE(2)).toBe(1);
+      const sizes = Array.from({ length: file.readUInt16LE(4) }, (_, i) =>
+        file.readUInt8(6 + 16 * i),
+      );
+      expect(sizes).toEqual(expect.arrayContaining([16, 32, 48]));
     });
   });
 });
