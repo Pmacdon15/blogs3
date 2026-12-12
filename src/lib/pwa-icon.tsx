@@ -8,6 +8,8 @@ export type BrandMarkSize = {
 /**
  * Generates a PNG brand icon ("B" on the blue gradient tile, matching Logo)
  * for favicons, Apple touch icons, and PWA home-screen icons.
+ * src/app/favicon.ico holds the same mark at 16/32/48px (rendered from this
+ * function), so re-export it if the design here changes.
  */
 export function renderBrandIcon(
   size: BrandMarkSize,
