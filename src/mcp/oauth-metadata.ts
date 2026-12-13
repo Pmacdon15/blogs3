@@ -25,7 +25,8 @@ export function metadataPreflight() {
 /**
  * Protected Resource Metadata (RFC 9728) for the MCP endpoint: `resource` is
  * the exact URL clients connect to (and send as the RFC 8707 resource
- * indicator), `authorization_servers` is Clerk.
+ * indicator), `authorization_servers` is Clerk, and `logo_uri` is the blog's
+ * own icon so clients don't fall back to the root patmac.ca favicon.
  */
 export function protectedResourceMetadata(req: Request, issuer: string) {
   const origin = publicOrigin(req);
@@ -36,6 +37,7 @@ export function protectedResourceMetadata(req: Request, issuer: string) {
     bearer_methods_supported: ["header"],
     resource_name: "Blogs",
     resource_documentation: `${origin}/admin/mcp`,
+    logo_uri: `${origin}/icon/192`,
   };
 }
 
