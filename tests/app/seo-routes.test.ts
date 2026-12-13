@@ -62,6 +62,18 @@ describe("SEO metadata routes", () => {
           changeFrequency: "monthly",
           priority: 0.5,
         },
+        {
+          url: "https://blogs.example.com/mcp",
+          lastModified: "2026-11-19T12:00:00.000Z",
+          changeFrequency: "monthly",
+          priority: 0.4,
+        },
+        {
+          url: "https://blogs.example.com/privacy",
+          lastModified: "2026-11-19T12:00:00.000Z",
+          changeFrequency: "yearly",
+          priority: 0.3,
+        },
       ]);
     });
 

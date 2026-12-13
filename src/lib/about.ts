@@ -12,6 +12,9 @@ export type Project = {
   href: string;
 };
 
+/** Where readers and AI-connector users write for help or data requests. */
+export const SUPPORT_EMAIL = "patrick@patmac.ca";
+
 export const AUTHOR = {
   name: "Patrick MacDonald",
   handle: "Pmacdon15",

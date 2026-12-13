@@ -44,7 +44,7 @@ describe("SiteHeader", () => {
 });
 
 describe("SiteFooter", () => {
-  it("links to all posts and, quietly, the admin", () => {
+  it("links to all posts, the site's pages and, quietly, the admin", () => {
     render(<SiteFooter />);
     expect(screen.getByRole("link", { name: "All posts" })).toHaveAttribute(
       "href",
@@ -53,6 +53,14 @@ describe("SiteFooter", () => {
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute(
       "href",
       "/about",
+    );
+    expect(screen.getByRole("link", { name: "AI connector" })).toHaveAttribute(
+      "href",
+      "/mcp",
+    );
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute(
+      "href",
+      "/privacy",
     );
     expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute(
       "href",

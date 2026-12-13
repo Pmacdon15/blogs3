@@ -12,6 +12,12 @@ import { expect, focusIsVisible, test } from "../fixtures";
 const PAGES = [
   { name: "home", path: "/", heading: "Notes, guides and ideas" },
   { name: "about", path: "/about", heading: "Hi, I'm Patrick" },
+  { name: "privacy", path: "/privacy", heading: "Privacy Policy" },
+  {
+    name: "MCP connector",
+    path: "/mcp",
+    heading: "Connect Blogs to your AI assistant",
+  },
   {
     name: "post",
     path: `/blog/${FIXTURES.post.slug}`,
@@ -134,7 +140,12 @@ test("search works from the keyboard and announces results", async ({
 
 test("pages reflow at 320px without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ["/", `/blog/${FIXTURES.post.slug}`, "/admin/mcp"]) {
+  for (const path of [
+    "/",
+    `/blog/${FIXTURES.post.slug}`,
+    "/mcp",
+    "/admin/mcp",
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(

@@ -24,7 +24,15 @@ const MANIFEST = path.join(NEXT, "prerender-manifest.json");
 const APP = path.join(ROOT, "src/app");
 
 /** Pages that read no params/searchParams, so nothing stops them being ○. */
-const FULLY_STATIC = ["/", "/about", "/sign-in", "/sign-up", "/shell-check"];
+const FULLY_STATIC = [
+  "/",
+  "/about",
+  "/mcp",
+  "/privacy",
+  "/sign-in",
+  "/sign-up",
+  "/shell-check",
+];
 
 type Prerender = {
   routeType?: "page" | "route" | "shell" | "fallback";
@@ -105,6 +113,8 @@ describe.skipIf(!built && !process.env.REQUIRE_BUILD)(
       for (const route of [
         "/",
         "/about",
+        "/mcp",
+        "/privacy",
         "/blog/[slug]",
         "/sign-in/[[...sign-in]]",
         "/sign-up/[[...sign-up]]",
