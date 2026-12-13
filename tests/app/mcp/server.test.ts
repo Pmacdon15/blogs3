@@ -472,6 +472,10 @@ describe("server info, instructions and prompts", () => {
   it("advertises fixed lists and the blog's name", () => {
     expect(SERVER_OPTIONS.serverInfo).toBe(SERVER_INFO);
     expect(SERVER_INFO.name).toBe("blogs");
+    expect(SERVER_INFO.icons.map((icon) => icon.src)).toEqual([
+      `${SERVER_INFO.websiteUrl}/icon/192`,
+      `${SERVER_INFO.websiteUrl}/favicon.ico`,
+    ]);
     expect(SERVER_OPTIONS.capabilities).toEqual({
       tools: { listChanged: false },
       prompts: { listChanged: false },

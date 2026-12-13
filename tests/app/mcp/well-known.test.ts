@@ -52,6 +52,7 @@ describe("/.well-known/oauth-protected-resource", () => {
       bearer_methods_supported: ["header"],
       resource_name: "Blogs",
       resource_documentation: "https://blog.example.com/admin/mcp",
+      logo_uri: "https://blog.example.com/icon/192",
     });
   });
 

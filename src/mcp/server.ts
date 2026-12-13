@@ -5,6 +5,7 @@ import type {
   ToolAnnotations,
 } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { getSiteUrl } from "@/lib/seo";
 import {
   appToolMeta,
   type BlogApp,
@@ -50,10 +51,29 @@ import {
  * Standard MCP only, so any MCP client (Claude, ChatGPT, ...) can use it.
  */
 
+const SITE_ORIGIN = getSiteUrl().origin;
+
+/*
+ * The blog's own icons, so clients that read server icons show the blog's
+ * mark rather than falling back to the root patmac.ca favicon.
+ */
 export const SERVER_INFO = {
   name: "blogs",
   title: "Blogs",
   version: "1.0.0",
+  websiteUrl: SITE_ORIGIN,
+  icons: [
+    {
+      src: `${SITE_ORIGIN}/icon/192`,
+      mimeType: "image/png",
+      sizes: ["192x192"],
+    },
+    {
+      src: `${SITE_ORIGIN}/favicon.ico`,
+      mimeType: "image/x-icon",
+      sizes: ["48x48"],
+    },
+  ],
 };
 
 export const SERVER_OPTIONS = {
