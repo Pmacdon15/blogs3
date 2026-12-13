@@ -227,6 +227,12 @@ describe("tools/list", () => {
     }
     expect(byName.get("upload_image")?.openWorldHint).toBe(true);
     expect(byName.get("get_post")?.title).toBe("Get a post");
+    // The catalog's readOnly (shown on the public /mcp guide) matches the server.
+    for (const tool of TOOL_CATALOG) {
+      expect(byName.get(tool.name)?.readOnlyHint, tool.name).toBe(
+        tool.readOnly,
+      );
+    }
   });
 
   it("says which tools are admin only", async () => {

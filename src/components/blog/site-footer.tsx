@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/blog/logo";
 
-/** The public footer, with a quiet link to the editor. */
+/** The public footer: site links, and a quiet link to the editor. */
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-line border-t bg-surface">
@@ -11,7 +11,7 @@ export function SiteFooter() {
           <p className="text-muted text-sm">Notes, guides and ideas.</p>
         </div>
         <nav aria-label="Footer">
-          <ul className="flex items-center gap-4 text-muted text-sm">
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-muted text-sm">
             <li>
               <Link className="hover:text-brand-700" href="/">
                 All posts
@@ -20,6 +20,16 @@ export function SiteFooter() {
             <li>
               <Link className="hover:text-brand-700" href="/about">
                 About
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-700" href="/mcp">
+                AI connector
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-700" href="/privacy">
+                Privacy
               </Link>
             </li>
             <li>

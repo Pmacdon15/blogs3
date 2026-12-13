@@ -36,6 +36,8 @@ describe("proxy", () => {
     "/",
     "/blog/hello",
     "/sign-in",
+    "/mcp",
+    "/privacy",
     "/admin/mcp",
     "/api/posts/search",
     "/api/mcp",

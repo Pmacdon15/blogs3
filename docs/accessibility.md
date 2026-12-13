@@ -1,9 +1,9 @@
 # Accessibility audit (WCAG 2.2 AA)
 
-Scope: the public reading site (home, search, post, 404s, the `/admin/mcp`
-guide) and the studio editor (dashboard, new/edit post, block editor, preview,
-delete dialog, toasts). Clerk's hosted sign-in UI is third-party and out of
-scope.
+Scope: the public reading site (home, search, post, 404s, `/privacy`, the
+`/mcp` and `/admin/mcp` guides) and the studio editor (dashboard, new/edit
+post, block editor, preview, delete dialog, toasts). Clerk's hosted sign-in UI
+is third-party and out of scope.
 
 ## Method
 

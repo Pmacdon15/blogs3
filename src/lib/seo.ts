@@ -27,6 +27,8 @@ export type StaticSitemapRoute = {
 export const PUBLIC_STATIC_ROUTES: readonly StaticSitemapRoute[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
   { path: "/about", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/mcp", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 const LOCAL_FALLBACK_URL = "http://localhost:3000";

@@ -90,6 +90,8 @@ Update the constants at the top of [`src/lib/seo.ts`](src/lib/seo.ts) to make th
 - `SITE_DESCRIPTION` & `SITE_TAGLINE`: subtitle and hero copy on the home page.
 - `SITE_THEME_COLOR` & `SITE_BACKGROUND_COLOR`: brand colors.
 
+The author profile for `/about` and the `SUPPORT_EMAIL` shown on `/privacy` and `/mcp` live in [`src/lib/about.ts`](src/lib/about.ts).
+
 If you use a custom domain outside Vercel's automatic `VERCEL_PROJECT_PRODUCTION_URL`, set `NEXT_PUBLIC_SITE_URL=https://your-domain.com`.
 
 ---
@@ -119,6 +121,8 @@ Visit `https://<your-domain>/admin/mcp` on your deployed blog for an interactive
 ```text
 https://<your-domain>/api/mcp
 ```
+
+For connector directories, the public guide at `https://<your-domain>/mcp` is the documentation URL and `https://<your-domain>/privacy` is the privacy policy.
 
 #### Connect Claude (claude.ai or Claude Desktop)
 
