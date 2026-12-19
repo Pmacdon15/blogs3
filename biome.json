@@ -18,6 +18,10 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "correctness": {
+        "useExhaustiveDependencies": "error",
+        "useHookAtTopLevel": "error"
+      },
       "suspicious": {
         "noUnknownAtRules": "off"
       }
