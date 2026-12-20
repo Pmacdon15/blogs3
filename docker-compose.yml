@@ -11,18 +11,21 @@ services:
       # Local throwaway database; the password comes from your shell.
       POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?export LOCAL_DB_PASSWORD first}
       POSTGRES_DB: main
-    ports: ["5432:5432"]
+    # Bound to this machine only, so nobody else on the network can reach it.
+    ports: ["127.0.0.1:5432:5432"]
     volumes: ["./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"]
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres", "-d", "main"]
       interval: 2s
       retries: 30
   neon-proxy:
-    image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+    # Pinned to a digest: a third-party image, so a new push to its tag can't
+    # change what runs here. Bump the digest to update it.
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main@sha256:cd2ae14edf2feafbc3330492de5c80506f77274c3bd013154cdef697bdeb768a
     environment:
       PG_CONNECTION_STRING: postgres://postgres@postgres:5432/main
       PGPASSWORD: ${LOCAL_DB_PASSWORD:?export LOCAL_DB_PASSWORD first}
-    ports: ["4444:4444"]
+    ports: ["127.0.0.1:4444:4444"]
     # The proxy sets up its own schema on start, so Postgres must be ready.
     depends_on:
       postgres:

@@ -70,7 +70,13 @@ describe("isSafeHref", () => {
       "#s",
     ])
       expect(isSafeHref(href)).toBe(true);
-    for (const href of ["javascript:x", "data:x", "//evil.com", "ftp://a"])
+    for (const href of [
+      "javascript:x",
+      "data:x",
+      "//evil.com",
+      "/\\evil.com",
+      "ftp://a",
+    ])
       expect(isSafeHref(href)).toBe(false);
   });
 });

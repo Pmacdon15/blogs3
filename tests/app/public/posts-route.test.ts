@@ -16,7 +16,7 @@ vi.mock("next/cache", () => ({
   cacheTag: mocks.cacheTag,
 }));
 
-import { GET } from "@/app/api/posts/route";
+import { GET, PAGES_RATE_LIMIT } from "@/app/api/posts/route";
 
 const get = (query: string) =>
   GET(new Request(`http://localhost/api/posts${query}`));
@@ -48,5 +48,27 @@ describe("GET /api/posts", () => {
     const response = await get(query);
     expect(response.status).toBe(400);
     expect(mocks.dbListPublishedPosts).not.toHaveBeenCalled();
+  });
+
+  it("limits each client IP to 120 pages a minute", async () => {
+    mocks.dbListPublishedPosts.mockResolvedValue({
+      posts: [],
+      nextCursor: null,
+    });
+    const url = `http://localhost/api/posts?${new URLSearchParams(cursor)}`;
+    const from = (ip: string) =>
+      GET(new Request(url, { headers: { "x-real-ip": ip } }));
+    for (let i = 0; i < 120; i++) {
+      expect((await from("9.9.9.9")).status).toBe(200);
+    }
+    const limited = await from("9.9.9.9");
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Cache-Control")).toBe("no-store");
+    expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect(await limited.json()).toEqual({
+      error: "Too many requests. Try again in a minute.",
+    });
+    expect((await from("8.8.8.8")).status).toBe(200);
+    expect(PAGES_RATE_LIMIT.peek("9.9.9.9").allowed).toBe(false);
   });
 });

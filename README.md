@@ -193,7 +193,7 @@ bun run dev
 
 [`docker-compose.yml`](docker-compose.yml) runs Postgres 17 behind [`local-neon-http-proxy`](https://github.com/TimoWilhelm/local-neon-http-proxy) and automatically applies [`schema.sql`](schema.sql) on first boot. Because `db.localtest.me` resolves to `127.0.0.1`, [`src/db/client.ts`](src/db/client.ts) routes the Neon serverless HTTP driver to `http://db.localtest.me:4444/sql` so local development works offline identically to production.
 
-In local development only (`VERCEL_ENV` unset or `development`), leaving `ADMIN_USER_IDS` and `ADMIN_EMAILS` empty makes any signed-in Clerk user an admin automatically.
+In local development only (`next dev`, with `VERCEL_ENV` unset or `development`), leaving `ADMIN_USER_IDS` and `ADMIN_EMAILS` empty makes any signed-in Clerk user an admin automatically, and leaving `MCP_ALLOWED_OAUTH_CLIENT_IDS` empty accepts any OAuth client. A production build (`next start`) fails closed like a Vercel deployment, even when `VERCEL_ENV` isn't set.
 
 To re-apply the database schema at any time:
 
