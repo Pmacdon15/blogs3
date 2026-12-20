@@ -21,4 +21,12 @@ describe("isLocalDevelopment", () => {
       expect(isLocalDevelopment()).toBe(false);
     }
   });
+
+  it("is false in a production build, even without VERCEL_ENV", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    for (const env of [undefined, "", "development"]) {
+      vi.stubEnv("VERCEL_ENV", env);
+      expect(isLocalDevelopment()).toBe(false);
+    }
+  });
 });

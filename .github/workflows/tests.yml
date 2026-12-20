@@ -103,7 +103,9 @@ jobs:
           --health-timeout 5s
           --health-retries 30
       neon-proxy:
-        image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+        # A third-party image, pinned to a digest so a new push to its tag
+        # can't change what runs in CI. Bump the digest to update it.
+        image: ghcr.io/timowilhelm/local-neon-http-proxy:main@sha256:cd2ae14edf2feafbc3330492de5c80506f77274c3bd013154cdef697bdeb768a
         env:
           PG_CONNECTION_STRING: postgres://postgres@postgres:5432/main
           # The proxy insists on a password for its own connection; Postgres
@@ -179,7 +181,7 @@ jobs:
           --health-timeout 5s
           --health-retries 30
       neon-proxy:
-        image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+        image: ghcr.io/timowilhelm/local-neon-http-proxy:main@sha256:cd2ae14edf2feafbc3330492de5c80506f77274c3bd013154cdef697bdeb768a
         env:
           PG_CONNECTION_STRING: postgres://postgres@postgres:5432/main
           PGPASSWORD: ${{ github.run_id }}

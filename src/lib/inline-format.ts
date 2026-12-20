@@ -21,9 +21,13 @@ export type InlineFormat = "bold" | "italic" | "code" | "link";
 const TOKEN =
   /`([^`\n]+)`|\*\*(?!\s)([^\n]+?)(?<!\s)\*\*(?!\*)|\*(?!\s)([^*\n]+)(?<!\s)\*|\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 
-/** Links may point at the web, an email address, a page on this site or an anchor. */
+/**
+ * Links may point at the web, an email address, a page on this site or an
+ * anchor. A site path can't start with `//` or `/\`, which browsers read as
+ * a link to another host.
+ */
 export function isSafeHref(href: string) {
-  return /^(https?:|mailto:)/i.test(href) || /^\/(?!\/)|^#/.test(href);
+  return /^(https?:|mailto:)/i.test(href) || /^\/(?![/\\])|^#/.test(href);
 }
 
 export function parseInline(text: string, offset = 0): InlineNode[] {
