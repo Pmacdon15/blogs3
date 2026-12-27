@@ -169,6 +169,6 @@ jobs:
           # Commits made with this token don't trigger workflows, so start the
           # checks on the new head ourselves. Same job names, so they satisfy
           # the same required checks.
-          for workflow in tests.yml typecheck.yml biome.yml; do
+          for workflow in tests.yml typecheck.yml biome.yml audit.yml; do
             gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
           done
