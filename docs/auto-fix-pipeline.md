@@ -1,0 +1,122 @@
+# Auto-fix pipeline: Sentry → GitHub → Claude
+
+Same setup as pats-pretrips and clock-out-2.
+
+**What it does:** an error happens on the live site → **Sentry** catches it →
+every hour, and 5 minutes after each Production deploy, the **Sentry poll** Action (`sentry-poll.yml`) opens a
+**GitHub issue** for each new production error (labels `claude` and `bug`,
+assigned to you, Sentry details in the body) and starts the **Claude Code**
+Action → Claude fixes it and opens a **draft PR** with signed commits → **you** review and merge. Nothing merges by itself.
+
+## Already done
+
+| What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Where                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Sentry SDK: errors only, no personal data (`sendDefaultPii: false`, no tracing or replays), off without a DSN                                                                                                                                                                                                                                                                                                                                                                                                            | `src/instrumentation.ts`, `src/instrumentation-client.ts`, `src/lib/sentry.ts`, `src/app/global-error.tsx` |
+| Source-map upload during the Vercel build (only when `SENTRY_AUTH_TOKEN` is set)                                                                                                                                                                                                                                                                                                                                                                                                                                         | `next.config.ts` (`org: pat-mac`, `project: blogs3`)                                                       |
+| Browser events go through the same-origin `/monitoring` tunnel, so ad blockers don't drop them. The proxy only guards `/admin`, so signed-out pages can report too.                                                                                                                                                                                                                                                                                                                                                      | `src/lib/sentry.ts`, `src/proxy.ts`                                                                        |
+| The GitHub Action. It starts when an issue gets the `claude` label, or when an owner or collaborator comments `@claude`. It commits through GitHub's API so commits are **signed** (master requires that).                                                                                                                                                                                                                                                                                                               | `.github/workflows/claude.yml`                                                                             |
+| Sentry project **`blogs3`** in org `pat-mac`                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | sentry.io                                                                                                  |
+| Vercel `NEXT_PUBLIC_SENTRY_DSN` (Production and Preview)                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Vercel project `blogs3`                                                                                    |
+| GitHub label **`claude`**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | repo labels                                                                                                |
+| The **Sentry poll** Action. Every hour (backup runs at :22, :37 and :52 retry if GitHub drops one), and 5 minutes after each Production deploy, it opens an issue for each new unresolved production error in the `blogs3` Sentry project (first seen in the last 24 hours, at most 5 a run), skips errors that already have one, and starts Claude on it. Then cleans up: resolves any still-unresolved Sentry issue whose GitHub issue is closed (needs `SENTRY_WRITE_TOKEN`; skips regressions seen after the close). | `.github/workflows/sentry-poll.yml`, `scripts/sentry-poll.ts`                                              |
+
+## What you still need to do
+
+1. **Merge this branch** into `master`. The workflow only runs from `master`.
+
+2. **GitHub settings** (github.com/Pmacdon15/blogs3):
+   - Settings → Secrets and variables → Actions → **New repository secret**
+     **`CLAUDE_CODE_OAUTH_TOKEN`**, with the same `sk-ant-oat…` token as
+     pats-pretrips and clock-out-2 (or a new one from `claude setup-token`).
+   - Install the **Claude GitHub App** on this repo
+     (github.com/apps/claude → Configure → add `blogs3`).
+   - Settings → Actions → General → Workflow permissions → tick **"Allow
+     GitHub Actions to create and approve pull requests"** → Save.
+
+   That's enough for the Action on its own: label any GitHub issue `claude`.
+
+3. **Sentry auth token for readable stack traces** (optional but recommended).
+   Reuse the `sntrys_` token from pats-pretrips/clock-out, or make a new one
+   at Sentry → Settings → Developer Settings → Organization Tokens
+   (`vercel-blogs3`). In Vercel → blogs3 → Settings → Environment Variables,
+   add `SENTRY_AUTH_TOKEN` (Production and Preview, **Sensitive**). Check that
+   "Automatically expose System Environment Variables" is on, then
+   **Redeploy** production.
+
+4. **Link the repo in Sentry** (so stack traces link to GitHub and Seer can
+   read the code). Sentry → Settings → Integrations → **GitHub** → Configure:
+   - On GitHub, make sure the Sentry app can see **blogs3** (Configure →
+     Repository access → add `blogs3`).
+   - Back in Sentry, **Repositories** → **Add repository** →
+     `Pmacdon15/blogs3`.
+   - **Code Mappings** → **Add code mapping**: Project `blogs3`, Repo
+     `Pmacdon15/blogs3`, Branch `master`, Stack trace root and Source code
+     root both empty (the app is at the repo root).
+
+5. **Let the poller and Claude read Sentry** (required, already set). The
+   Sentry poll Action reads new errors with this token. In each Claude run the
+   workflow step "Fetch the Sentry error
+   for this issue" (`scripts/sentry-issue-context.ts`) finds the Sentry issue,
+   from a link or short ID like `BLOGS3-1A` in the issue, otherwise by matching
+   the title against the `blogs3` project's last 90 days, and gives Claude its
+   stack trace, breadcrumbs and tags.
+   - Sentry (pat-mac.sentry.io) → avatar → **User Settings** → **Personal
+     Tokens** → **Create New Token**, with **Read** on **Issue & Event**,
+     **Project** and **Organization** only. (A `sntrys_` organization token
+     can't read issues.) The same token works for all your repos.
+   - GitHub → Settings → Secrets and variables → Actions → new secret
+     **`SENTRY_READ_TOKEN`** with that token.
+   - In a Claude Code run, that step prints `# Sentry BLOGS3-…` when it
+     found the error, or why not (401/403: wrong token or scopes). The run
+     carries on either way.
+
+6. **Let the pipeline update Sentry** (recommended). After each run a
+   separate job (Claude never gets this token) updates the Sentry issue: a note
+   linking Claude's PR; **resolved** with a note when Claude closed the issue
+   as not a code bug; a note linking the issue when Claude found no safe fix;
+   **resolved** when you merge Claude's PR (`sentry-resolve.yml`).
+   - Sentry (pat-mac.sentry.io) → avatar → **User Settings** → **Personal
+     Tokens** → **Create New Token** `github-claude-write`, with **Issue &
+     Event: Read & Write**, **Project: Read**, **Organization: Read**.
+   - GitHub → Settings → Secrets and variables → Actions → new secret
+     **`SENTRY_WRITE_TOKEN`**. The same token works for all your repos.
+   - After a run, the **sentry-status** job prints e.g. `Sentry BLOGS3-3:
+     pull-request, note added.`
+
+## Test it
+
+1. **The Action by itself:** open a GitHub issue describing a tiny real change,
+   then add the `claude` label. A **Claude Code** run should start in the
+   Actions tab and open a draft PR from `claude/issue-<n>` starting with
+   `Closes #<n>`.
+2. **The whole pipeline, from the test page:** signed in as an admin (your
+   email is in `ADMIN_EMAILS`), go to **`/admin/pipeline-test`** on the live
+   site (or a preview deployment) and click **Send test error**. Only admins
+   can send one, so strangers can't start Claude runs. Each click sends a
+   _new_ Sentry issue with its own ID, so the poller opens a new issue every
+   time.
+   - You should then see a Sentry issue `Pipeline test <id>`, within an hour (or run
+     Actions → **Sentry poll** → **Run workflow**) a GitHub issue with
+     `claude` and `bug`, assigned to you, a **Claude Code** run, and a
+     draft PR that adds `- <id>` to `docs/pipeline-test-log.md`.
+   - Close (or merge) that PR, and **Resolve** the Sentry issue.
+
+## If something goes wrong
+
+| Symptom                                                 | Fix                                                                                                                                                                       |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No run in the Actions tab                               | The label isn't exactly `claude`, or the workflow isn't on `master` yet.                                                                                                  |
+| Fails with "authentication" / "OAuth"                   | The `CLAUDE_CODE_OAUTH_TOKEN` secret name or value is wrong.                                                                                                              |
+| `Workflow initiated by non-human actor: …`              | Add that bot name to `allowed_bots:` in `claude.yml` (`github-actions` is allowed already).                                                                               |
+| PR can't merge: "Commits must have verified signatures" | `use_commit_signing: true` is set. For an older PR, use **Squash and merge**.                                                                                             |
+| Claude pushes the branch but no PR appears              | The "Allow GitHub Actions to create … pull requests" setting isn't saved, or the Claude app isn't installed.                                                              |
+| Vercel build `CssSyntaxError … SENTRY_TUNNEL`           | `turbopackFileSystemCacheForBuild: false` is set. One-off: redeploy without the build cache.                                                                              |
+| Sentry issue but no GitHub issue                        | Open the latest **Sentry poll** run in Actions: it says what it found or why not (no `SENTRY_READ_TOKEN`, 401/403 = token scopes). Only `production` errors count.        |
+| Nothing in Sentry                                       | DSN variable set for Production, and production redeployed after it.                                                                                                      |
+| A pipeline test's Claude run ends in seconds with no PR | The issue title must keep `Pipeline test <8 hex>:`. `claude.yml` reads the ID from it and tells Claude the fix; Claude won't follow the issue's own "add this line" text. |
+| Test page says you don't have permission                | Sign in with an email listed in `ADMIN_EMAILS` on Vercel.                                                                                                                 |
+
+To pause the pipeline, disable the workflow: Actions → **Sentry poll** →
+**⋯** → **Disable workflow**. Errors still collect in
+Sentry.
